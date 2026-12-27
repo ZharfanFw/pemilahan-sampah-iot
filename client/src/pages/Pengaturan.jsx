@@ -75,16 +75,52 @@ export default function Pengaturan() {
 
   const effectiveBinStatus = demoBinStatus || binStatus;
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
     setSavedMessage("");
-    setTimeout(() => {
-      setSaving(false);
-      setSavedMessage(
-        `Kalibrasi tersimpan: Tinggi ${config.tinggiMaks} cm, batas penuh ${config.batasPenuh} cm.`,
+    setError(null);
+
+    if (demoActive) {
+      setTimeout(() => {
+        setSaving(false);
+        setSavedMessage(
+          `Kalibrasi tersimpan: Tinggi ${config.tinggiMaks} cm, batas penuh ${config.batasPenuh} cm.`,
+        );
+      }, 350);
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(
+        `http://${window.location.hostname}:3000/api/bins/config`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+          },
+          body: JSON.stringify({
+            binId: "bin-001",
+            tinggiMaks: Number(config.tinggiMaks),
+            batasPenuh: Number(config.batasPenuh),
+          }),
+        },
       );
-    }, 350);
+
+      const result = await response.json();
+      if (response.ok) {
+        setSavedMessage("Konfigurasi kalibrasi berhasil dikirim ke perangkat.");
+      } else {
+        setError(result.message || "Gagal menyimpan kalibrasi.");
+      }
+    } catch (err) {
+      console.error("Error saving config:", err);
+      setError("Gagal terhubung ke server backend.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const isOnline = effectiveBinStatus?.status?.is_online ?? false;

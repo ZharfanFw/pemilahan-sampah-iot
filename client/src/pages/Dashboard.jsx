@@ -358,7 +358,11 @@ export default function Dashboard() {
                     </span>
                     <span className="font-mono font-semibold text-ink-primary tabular-nums">
                       {capacityOrganik}%
-                      {distOrganik >= 0 && (
+                      {(demoActive
+                        ? distOrganik >= 0
+                        : capacityOrganik > 0 &&
+                          distOrganik > 0 &&
+                          distOrganik <= 19.5) && (
                         <span className="text-ink-muted font-normal">
                           {" "}
                           · {distOrganik} cm
@@ -385,7 +389,11 @@ export default function Dashboard() {
                     </span>
                     <span className="font-mono font-semibold text-ink-primary tabular-nums">
                       {capacityAnorganik}%
-                      {distAnorganik >= 0 && (
+                      {(demoActive
+                        ? distAnorganik >= 0
+                        : capacityAnorganik > 0 &&
+                          distAnorganik > 0 &&
+                          distAnorganik <= 19.5) && (
                         <span className="text-ink-muted font-normal">
                           {" "}
                           · {distAnorganik} cm
