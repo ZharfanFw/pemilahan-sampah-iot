@@ -1,292 +1,338 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useMemo } from "react";
+import AppShell from "../components/AppShell";
 import { getBinStatus, getServerHealth } from "../services/api";
+import {
+  DEMO_USER,
+  getDemoDashboardData,
+  getDemoPreset,
+  isDemoMode,
+} from "../services/demoData";
+import {
+  AlertWarningIcon,
+  CheckCircleIcon,
+  CpuDeviceIcon,
+  MqttSignalIcon,
+  SensorWaveIcon,
+  SlidersIcon,
+} from "../icons/src";
 
 export default function Pengaturan() {
-  const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user")) || { nama: "Petugas" };
+  const demoActive = isDemoMode();
+  const storedUser = JSON.parse(localStorage.getItem("user") || "null");
+  const user = demoActive
+    ? DEMO_USER
+    : storedUser || { nama: "Petugas", role: "Petugas Administrasi" };
 
-  // State konektivitas real dari Firebase
   const [binStatus, setBinStatus] = useState(null);
-  const [serverOnline, setServerOnline] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [serverOnline, setServerOnline] = useState(demoActive);
+  const [loading, setLoading] = useState(!demoActive);
   const [error, setError] = useState(null);
-  
 
-  // State kalibrasi sensor
   const [config, setConfig] = useState({
     tinggiMaks: 50,
     batasPenuh: 5,
-    mqttBroker: "broker.emqx.io",
-    deviceId: "smartbin-001",
+    mqttBroker: "127.0.0.1:1883 (Aedes Local)",
+    deviceId: "bin-001",
   });
   const [saving, setSaving] = useState(false);
+  const [savedMessage, setSavedMessage] = useState("");
 
-  // Fetch status konektivitas
-  const fetchStatus = useCallback(async () => {
-    try {
-      setError(null);
-
-      const [binRes, healthRes] = await Promise.all([
-        getBinStatus("bin-001"),
-        getServerHealth(),
-      ]);
-
-      if (binRes.success) {
-        setBinStatus(binRes.data);
-      }
-
-      setServerOnline(healthRes.online);
-    } catch (err) {
-      console.error("Gagal fetch status:", err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const demoBinStatus = useMemo(
+    () => (demoActive ? getDemoDashboardData(getDemoPreset()).binStatus : null),
+    [demoActive],
+  );
 
   useEffect(() => {
-    fetchStatus();
-    const interval = setInterval(fetchStatus, 10000); // Poll setiap 10 detik
-    return () => clearInterval(interval);
-  }, [fetchStatus]);
+    if (demoActive) return;
+    let active = true;
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    navigate("/login");
-  };
+    const loadStatus = async () => {
+      try {
+        setError(null);
+        const [binRes, healthRes] = await Promise.all([
+          getBinStatus("bin-001"),
+          getServerHealth(),
+        ]);
+        if (!active) return;
+        if (binRes.success) setBinStatus(binRes.data);
+        setServerOnline(healthRes.online);
+      } catch (err) {
+        if (!active) return;
+        console.error("Gagal fetch status:", err);
+        setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
 
-  const handleSave = async (e) => {
+    loadStatus();
+    const interval = setInterval(loadStatus, 10000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [demoActive]);
+
+  const effectiveBinStatus = demoBinStatus || binStatus;
+
+  const handleSave = (e) => {
     e.preventDefault();
     setSaving(true);
-    // Simpan kalibrasi — bisa diperluas nanti ke API POST
+    setSavedMessage("");
     setTimeout(() => {
       setSaving(false);
-      alert("Konfigurasi berhasil disimpan!");
-    }, 500);
+      setSavedMessage(
+        `Kalibrasi tersimpan: Tinggi ${config.tinggiMaks} cm, batas penuh ${config.batasPenuh} cm.`,
+      );
+    }, 350);
   };
 
-  // Derived values
-  const isOnline = binStatus?.status?.is_online ?? false;
-  const lastUpdate = binStatus?.status?.lastUpdate
-    ? new Date(binStatus.status.lastUpdate).toLocaleString("id-ID")
+  const isOnline = effectiveBinStatus?.status?.is_online ?? false;
+  const currentCapacity = effectiveBinStatus?.status?.kapasitas_persen ?? 0;
+  const lastUpdate = effectiveBinStatus?.status?.lastUpdate
+    ? new Date(effectiveBinStatus.status.lastUpdate).toLocaleString("id-ID")
     : "-";
 
+  const effectiveRange = Math.max(
+    0,
+    Number(config.tinggiMaks) - Number(config.batasPenuh),
+  );
+
   return (
-    <div className="flex h-screen bg-gray-50 text-gray-800 font-sans">
-      {/* SIDEBAR (Tetap Konsisten) */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col shadow-sm flex-shrink-0">
-        <header className="p-6 border-b border-gray-100">
-          <h2 className="text-2xl font-bold text-green-600 tracking-tight">
-            SmartBin
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Halo, <strong className="text-gray-700">{user.nama}</strong>!
+    <AppShell
+      title="Pengaturan Sistem"
+      subtitle="Kelola kalibrasi sensor ultrasonik HC-SR04 dan pantau konektivitas perangkat."
+      deviceOnline={isOnline}
+    >
+      {error && (
+        <div className="mb-6 p-4 rounded-xl bg-warning-soft border border-warning-border flex items-start gap-3 icon-warning">
+          <AlertWarningIcon size={20} className="shrink-0 mt-0.5" />
+          <p className="text-sm text-ink-primary">
+            <span className="font-semibold">Gagal memuat status:</span> {error}
           </p>
-        </header>
-
-        <nav className="flex-1 p-4">
-          <ul className="space-y-2">
-            <li>
-              <a
-                href="/dashboard"
-                className="block px-4 py-2 text-gray-600 hover:bg-gray-100 font-medium rounded-lg transition-colors"
-              >
-                Dashboard Utama
-              </a>
-            </li>
-            <li>
-              <a
-                href="/riwayat"
-                className="block px-4 py-2 text-gray-600 hover:bg-gray-100 font-medium rounded-lg transition-colors"
-              >
-                Riwayat Sampah
-              </a>
-            </li>
-            <li>
-              <a
-                href="/pengaturan"
-                className="block px-4 py-2 bg-green-50 text-green-700 font-medium rounded-lg"
-              >
-                Pengaturan
-              </a>
-            </li>
-          </ul>
-        </nav>
-
-        <div className="p-4 border-t border-gray-200">
-          <button
-            onClick={handleLogout}
-            className="w-full py-2 px-4 bg-red-50 text-red-600 hover:bg-red-100 font-semibold rounded-lg transition-colors"
-          >
-            Sign Out
-          </button>
         </div>
-      </aside>
+      )}
 
-      {/* KONTEN UTAMA */}
-      <main className="flex-1 overflow-y-auto p-8">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Pengaturan Sistem
-          </h1>
-          <p className="text-gray-500 mt-2">
-            Kelola kalibrasi perangkat IoT dan preferensi akun.
-          </p>
-        </header>
-
-        {/* ERROR */}
-        {error && (
-          <div className="mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-md shadow-sm">
-            <p className="text-sm text-yellow-700">
-              ⚠️ Gagal memuat status: {error}
+      {savedMessage && (
+        <div className="mb-6 p-4 rounded-xl bg-brand-soft border border-brand-border flex items-center justify-between gap-3 icon-brand">
+          <div className="flex items-center gap-2.5">
+            <CheckCircleIcon size={20} className="shrink-0" />
+            <p className="text-sm font-medium text-ink-primary">
+              {savedMessage}
             </p>
           </div>
-        )}
+          <button
+            type="button"
+            onClick={() => setSavedMessage("")}
+            className="text-xs font-semibold text-brand hover:underline cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* BAGIAN 1: KALIBRASI SENSOR ULTRASONIC */}
-          <section className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-green-100 rounded-lg text-green-600">
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
-                  />
-                </svg>
-              </div>
-              <h3 className="text-lg font-bold">Kalibrasi Jarak Bin</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Kalibrasi Sensor Ultrasonik */}
+        <section className="lg:col-span-6 bg-surface p-6 rounded-2xl border border-border-subtle shadow-[0_2px_10px_-4px_rgba(20,32,26,0.06)]">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-brand-soft border border-brand-border flex items-center justify-center icon-brand shrink-0">
+              <SlidersIcon size={20} />
             </div>
+            <div>
+              <h2 className="text-base font-bold text-ink-primary">
+                Kalibrasi Sensor Ultrasonik
+              </h2>
+              <p className="text-xs text-ink-secondary">
+                HC-SR04 pengukur kedalaman kompartemen Organik & Anorganik
+              </p>
+            </div>
+          </div>
 
-            <form onSubmit={handleSave} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Tinggi Maksimal Tong (Kosong) - cm
-                </label>
+          {/* Visual Range Summary */}
+          <div className="mb-5 p-3.5 rounded-xl bg-canvas border border-border-subtle flex items-center justify-between text-xs">
+            <span className="flex items-center gap-2 text-ink-secondary font-medium icon-brand">
+              <SensorWaveIcon size={16} />
+              Rentang Ukur Efektif
+            </span>
+            <span className="font-mono font-semibold text-ink-primary tabular-nums">
+              {effectiveRange} cm (0% – 100%)
+            </span>
+          </div>
+
+          <form onSubmit={handleSave} className="space-y-4">
+            <div>
+              <label
+                htmlFor="tinggi-maks"
+                className="block text-sm font-semibold text-ink-primary mb-1.5"
+              >
+                Tinggi Maksimal Tong (Kondisi Kosong)
+              </label>
+              <div className="relative">
                 <input
+                  id="tinggi-maks"
                   type="number"
+                  min={10}
+                  max={200}
                   value={config.tinggiMaks}
                   onChange={(e) =>
                     setConfig({ ...config, tinggiMaks: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 pr-12 rounded-xl bg-canvas/70 border border-border-strong font-mono text-sm text-ink-primary focus:bg-surface focus:border-brand focus:outline-none transition-colors tabular-nums"
                 />
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-ink-muted">
+                  cm
+                </span>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-600 mb-1">
-                  Batas Jarak Penuh (100%) - cm
-                </label>
+            </div>
+
+            <div>
+              <label
+                htmlFor="batas-penuh"
+                className="block text-sm font-semibold text-ink-primary mb-1.5"
+              >
+                Batas Jarak Penuh (100%)
+              </label>
+              <div className="relative">
                 <input
+                  id="batas-penuh"
                   type="number"
+                  min={2}
+                  max={50}
                   value={config.batasPenuh}
                   onChange={(e) =>
                     setConfig({ ...config, batasPenuh: e.target.value })
                   }
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 pr-12 rounded-xl bg-canvas/70 border border-border-strong font-mono text-sm text-ink-primary focus:bg-surface focus:border-brand focus:outline-none transition-colors tabular-nums"
                 />
-              </div>
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors mt-4 disabled:opacity-50"
-              >
-                {saving ? "Menyimpan..." : "Simpan Kalibrasi"}
-              </button>
-            </form>
-          </section>
-
-          {/* BAGIAN 2: STATUS PERANGKAT & KONEKSI */}
-          <section className="space-y-6">
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-              <h3 className="text-lg font-bold mb-4">Status Konektivitas</h3>
-
-              {loading ? (
-                <div className="space-y-4 animate-pulse">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-12 bg-gray-100 rounded-lg"></div>
-                  ))}
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {/* API Server */}
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium">
-                      API Server Status
-                    </span>
-                    <span
-                      className={`flex items-center gap-1.5 font-bold text-xs ${serverOnline ? "text-green-600" : "text-red-500"}`}
-                    >
-                      <span
-                        className={`w-2 h-2 rounded-full ${serverOnline ? "bg-green-500" : "bg-red-500"}`}
-                      ></span>
-                      {serverOnline ? "CONNECTED" : "DISCONNECTED"}
-                    </span>
-                  </div>
-
-                  {/* ESP32-CAM / IoT Device */}
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium">
-                      SmartBin Device
-                    </span>
-                    <span
-                      className={`flex items-center gap-1.5 font-bold text-xs ${isOnline ? "text-green-600" : "text-red-500"}`}
-                    >
-                      <span
-                        className={`w-2 h-2 rounded-full ${isOnline ? "bg-green-500" : "bg-red-500"}`}
-                      ></span>
-                      {isOnline ? "ONLINE" : "OFFLINE"}
-                    </span>
-                  </div>
-
-                  {/* Last Sync */}
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium">
-                      Last Sync Data
-                    </span>
-                    <span className="text-xs text-gray-500 font-mono">
-                      {lastUpdate}
-                    </span>
-                  </div>
-
-                  {/* Kapasitas */}
-                  <div className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
-                    <span className="text-sm font-medium">
-                      Kapasitas Bin Saat Ini
-                    </span>
-                    <span className="text-xs font-bold text-blue-600">
-                      {binStatus?.status?.kapasitas_persen ?? 0}%
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-              <h3 className="text-lg font-bold mb-4">Informasi Akun</h3>
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center text-white font-bold text-xl">
-                  {user.nama.charAt(0)}
-                </div>
-                <div>
-                  <p className="font-bold text-gray-900">{user.nama}</p>
-                  <p className="text-xs text-gray-500 uppercase tracking-widest font-semibold">
-                    {user.role || "Petugas Administrasi"}
-                  </p>
-                </div>
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-mono text-ink-muted">
+                  cm
+                </span>
               </div>
             </div>
-          </section>
-        </div>
-      </main>
-    </div>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold text-white bg-brand hover:bg-brand-hover disabled:opacity-55 transition-colors shadow-xs cursor-pointer mt-2"
+            >
+              {saving ? "Menyimpan..." : "Simpan Kalibrasi"}
+            </button>
+          </form>
+        </section>
+
+        {/* Status Konektivitas & Profil */}
+        <section className="lg:col-span-6 space-y-6">
+          <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-[0_2px_10px_-4px_rgba(20,32,26,0.06)]">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-inorganic-soft border border-inorganic-border flex items-center justify-center icon-inorganic shrink-0">
+                <MqttSignalIcon size={20} />
+              </div>
+              <div>
+                <h2 className="text-base font-bold text-ink-primary">
+                  Status Konektivitas
+                </h2>
+                <p className="text-xs text-ink-secondary">
+                  Kesehatan server backend, broker MQTT, dan perangkat ESP32-CAM
+                </p>
+              </div>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3 animate-pulse">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="h-11 bg-sidebar rounded-xl" />
+                ))}
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-canvas border border-border-subtle">
+                  <span className="text-sm font-medium text-ink-primary">
+                    API Server Backend
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-mono text-xs font-semibold ${
+                      serverOnline ? "text-brand" : "text-danger"
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        serverOnline ? "bg-brand" : "bg-danger"
+                      }`}
+                    />
+                    {serverOnline ? "CONNECTED" : "DISCONNECTED"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-canvas border border-border-subtle">
+                  <span className="text-sm font-medium text-ink-primary">
+                    Perangkat SmartBin ({config.deviceId})
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1.5 font-mono text-xs font-semibold ${
+                      isOnline ? "text-brand" : "text-danger"
+                    }`}
+                  >
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        isOnline ? "bg-brand" : "bg-danger"
+                      }`}
+                    />
+                    {isOnline ? "ONLINE" : "OFFLINE"}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-canvas border border-border-subtle">
+                  <span className="text-sm font-medium text-ink-primary">
+                    MQTT Broker
+                  </span>
+                  <span className="font-mono text-xs text-ink-secondary">
+                    {config.mqttBroker}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-canvas border border-border-subtle">
+                  <span className="text-sm font-medium text-ink-primary">
+                    Sinkronisasi Terakhir
+                  </span>
+                  <span className="font-mono text-xs text-ink-secondary tabular-nums">
+                    {lastUpdate}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between px-3.5 py-3 rounded-xl bg-canvas border border-border-subtle">
+                  <span className="text-sm font-medium text-ink-primary">
+                    Kapasitas Maksimal Saat Ini
+                  </span>
+                  <span className="font-mono text-xs font-bold text-inorganic tabular-nums">
+                    {currentCapacity}%
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Informasi Akun */}
+          <div className="bg-surface p-6 rounded-2xl border border-border-subtle shadow-[0_2px_10px_-4px_rgba(20,32,26,0.06)] flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-brand text-white font-bold text-lg flex items-center justify-center shrink-0">
+                {(user.nama || "P").charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-bold text-ink-primary truncate">
+                  {user.nama}
+                </p>
+                <p className="text-xs font-medium text-ink-secondary truncate">
+                  {user.role || "Petugas Administrasi"}
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-soft text-brand border border-brand-border text-xs font-mono font-semibold shrink-0 icon-brand">
+              <CpuDeviceIcon size={14} />
+              Aktif
+            </span>
+          </div>
+        </section>
+      </div>
+    </AppShell>
   );
 }

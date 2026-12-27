@@ -1,0 +1,219 @@
+{
+  "name": "smartbin-icons",
+  "style": "duotone-filled",
+  "framework": "react",
+  "grid": 24,
+  "icons": [
+    {
+      "name": "smartbin-logo",
+      "label": "SmartBin Logo",
+      "group": "brand",
+      "tags": [
+        "logo",
+        "bin",
+        "eco",
+        "smartbin"
+      ],
+      "component": "SmartbinLogoIcon"
+    },
+    {
+      "name": "dashboard",
+      "label": "Dashboard",
+      "group": "navigation",
+      "tags": [
+        "overview",
+        "home",
+        "grid",
+        "telemetry"
+      ],
+      "component": "DashboardIcon"
+    },
+    {
+      "name": "history",
+      "label": "Riwayat",
+      "group": "navigation",
+      "tags": [
+        "log",
+        "clock",
+        "timeline",
+        "activity"
+      ],
+      "component": "HistoryIcon"
+    },
+    {
+      "name": "settings",
+      "label": "Pengaturan",
+      "group": "navigation",
+      "tags": [
+        "config",
+        "gear",
+        "calibration",
+        "system"
+      ],
+      "component": "SettingsIcon"
+    },
+    {
+      "name": "sign-out",
+      "label": "Sign Out",
+      "group": "navigation",
+      "tags": [
+        "logout",
+        "exit",
+        "leave"
+      ],
+      "component": "SignOutIcon"
+    },
+    {
+      "name": "menu",
+      "label": "Menu",
+      "group": "navigation",
+      "tags": [
+        "hamburger",
+        "drawer",
+        "mobile"
+      ],
+      "component": "MenuIcon"
+    },
+    {
+      "name": "close",
+      "label": "Close",
+      "group": "navigation",
+      "tags": [
+        "dismiss",
+        "cancel",
+        "x"
+      ],
+      "component": "CloseIcon"
+    },
+    {
+      "name": "organic-leaf",
+      "label": "Organik",
+      "group": "waste",
+      "tags": [
+        "organic",
+        "leaf",
+        "compost",
+        "eco"
+      ],
+      "component": "OrganicLeafIcon"
+    },
+    {
+      "name": "recycle-bottle",
+      "label": "Anorganik",
+      "group": "waste",
+      "tags": [
+        "inorganic",
+        "plastic",
+        "bottle",
+        "recycle"
+      ],
+      "component": "RecycleBottleIcon"
+    },
+    {
+      "name": "bin-capacity",
+      "label": "Kapasitas Bin",
+      "group": "iot",
+      "tags": [
+        "bin",
+        "level",
+        "capacity",
+        "trash"
+      ],
+      "component": "BinCapacityIcon"
+    },
+    {
+      "name": "camera-ai",
+      "label": "Kamera AI",
+      "group": "iot",
+      "tags": [
+        "esp32-cam",
+        "camera",
+        "vision",
+        "detection"
+      ],
+      "component": "CameraAiIcon"
+    },
+    {
+      "name": "sensor-wave",
+      "label": "Sensor Ultrasonik",
+      "group": "iot",
+      "tags": [
+        "ultrasonic",
+        "hc-sr04",
+        "distance",
+        "wave"
+      ],
+      "component": "SensorWaveIcon"
+    },
+    {
+      "name": "mqtt-signal",
+      "label": "Sinyal MQTT",
+      "group": "iot",
+      "tags": [
+        "mqtt",
+        "wifi",
+        "telemetry",
+        "network"
+      ],
+      "component": "MqttSignalIcon"
+    },
+    {
+      "name": "cpu-device",
+      "label": "Perangkat IoT",
+      "group": "iot",
+      "tags": [
+        "esp32",
+        "hardware",
+        "chip",
+        "controller"
+      ],
+      "component": "CpuDeviceIcon"
+    },
+    {
+      "name": "alert-warning",
+      "label": "Peringatan",
+      "group": "status",
+      "tags": [
+        "alert",
+        "full",
+        "warning",
+        "critical"
+      ],
+      "component": "AlertWarningIcon"
+    },
+    {
+      "name": "check-circle",
+      "label": "Online / Sukses",
+      "group": "status",
+      "tags": [
+        "ok",
+        "online",
+        "success",
+        "verified"
+      ],
+      "component": "CheckCircleIcon"
+    },
+    {
+      "name": "calendar",
+      "label": "Tanggal",
+      "group": "utility",
+      "tags": [
+        "date",
+        "filter",
+        "schedule"
+      ],
+      "component": "CalendarIcon"
+    },
+    {
+      "name": "sliders",
+      "label": "Kalibrasi",
+      "group": "utility",
+      "tags": [
+        "tune",
+        "calibrate",
+        "controls"
+      ],
+      "component": "SlidersIcon"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "name": "duotone-filled",
+  "grid": 24,
+  "live": 20,
+  "paint": "fill",
+  "minBar": 1.8,
+  "stroke": {
+    "width": 2,
+    "linecap": "round",
+    "linejoin": "round"
+  },
+  "radius": {
+    "outer": 2.5,
+    "inner": 1.2
+  },
+  "prefix": "sb",
+  "tones": {
+    "detail": { "fallbackOpacity": 1 },
+    "body": { "fallbackOpacity": 0.32 }
+  },
+  "palette": {
+    "light": {
+      "default": {
+        "detail": "#4D5D54",
+        "body": "#CBD5CD"
+      },
+      "hover": {
+        "detail": "#14201A",
+        "body": "#B4C2B7"
+      },
+      "active": {
+        "detail": { "hex": "#0F8A5F", "token": "--brand" },
+        "body": "#A8DEC7"
+      },
+      "disabled": {
+        "detail": "#9AA8A0",
+        "body": "#E3E8DF"
+      }
+    }
+  },
+  "sizes": [16, 20, 24],
+  "darkMode": "class",
+  "darkSelector": [".dark"],
+  "rendering": "geometricPrecision",
+  "primaryCheck": true,
+  "context": {
+    "font": "'Plus Jakarta Sans', system-ui, sans-serif",
+    "radius": 12,
+    "brand": "#0F8A5F",
+    "onBrand": "#FFFFFF",
+    "surface": "#FFFFFF",
+    "sidebar": "#F0F3EE",
+    "text": "#14201A",
+    "border": "#E3E8DF",
+    "surfaceDark": "#14201A",
+    "sidebarDark": "#0E1713",
+    "textDark": "#F0F3EE",
+    "borderDark": "#24352C"
+  },
+  "rationale": [
+    {
+      "decision": "duotone-filled on 24px grid",
+      "because": "User selected Duotone icons for SmartBin Eco-Tech Light Mode to replace emojis and inconsistent inline SVGs",
+      "source": "client/src/index.css:1"
+    },
+    {
+      "decision": "Emerald #0F8A5F active detail + warm pine-slate #4D5D54 default",
+      "because": "Matches SmartBin Eco-Tech brand token --brand and ink-secondary",
+      "source": "client/src/index.css:13"
+    }
+  ]
+}
