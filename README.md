@@ -12,6 +12,14 @@ Sistem tempat sampah pintar (**Smart Bin**) pemilah sampah otomatis secara *real
 
 ## 📸 Demo & Tampilan Sistem
 
+### Dashboard Real-Time (Organik & Alert Kapasitas vs. Anorganik)
+| Deteksi Organik & Alert Kapasitas Kritis (`94%`) | Deteksi Anorganik (`96.8%` Confidence) |
+| :---: | :---: |
+| ![SmartBin Dashboard Organik](docs/smartbin-dashboard-alert-organik.jpg) | ![SmartBin Dashboard Anorganik](docs/smartbin-dashboard-anorganik.jpg) |
+
+### Riwayat Pemilahan Otomatis (Firebase & MQTT)
+![Riwayat Pemilahan SmartBin](docs/smartbin-riwayat-log.jpg)
+
 ```
                [ +---------------------------------------+ ]
                |             Web Dashboard               | <=== MQTT Broker
