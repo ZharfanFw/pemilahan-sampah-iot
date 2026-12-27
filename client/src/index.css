@@ -1,2 +1,127 @@
-/* Import Tailwind */
 @import "tailwindcss";
+@import "./icons/icons.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #f7f8f5;
+  --color-sidebar: #f0f3ee;
+  --color-surface: #ffffff;
+  --color-border-subtle: #e3e8df;
+  --color-border-strong: #cdd5c7;
+
+  --color-ink-primary: #14201a;
+  --color-ink-secondary: #4d5d54;
+  --color-ink-muted: #78887f;
+
+  --color-brand: #0f8a5f;
+  --color-brand-hover: #0b6e4b;
+  --color-brand-soft: #e7f5ef;
+  --color-brand-border: #b7e2cf;
+
+  --color-inorganic: #1d6fd8;
+  --color-inorganic-soft: #eaf2fd;
+  --color-inorganic-border: #bfd9fa;
+
+  --color-warning: #d97706;
+  --color-warning-soft: #fef6e7;
+  --color-warning-border: #f8d89c;
+
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+}
+
+:root {
+  --bg-canvas: #f7f8f5;
+  --bg-sidebar: #f0f3ee;
+  --bg-surface: #ffffff;
+  --border-subtle: #e3e8df;
+  --ink-primary: #14201a;
+  --ink-secondary: #4d5d54;
+  --ink-muted: #78887f;
+  --brand: #0f8a5f;
+  --brand-soft: #e7f5ef;
+  --inorganic: #1d6fd8;
+  --inorganic-soft: #eaf2fd;
+  --danger: #dc2626;
+  --warning: #d97706;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+  }
+
+  ::selection {
+    background-color: #c5ebd9;
+    color: #0b4a33;
+  }
+
+  input,
+  select,
+  textarea {
+    caret-color: var(--brand);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes scan-beam {
+  0% {
+    top: 4%;
+    opacity: 0.75;
+  }
+  50% {
+    top: 92%;
+    opacity: 1;
+  }
+  100% {
+    top: 4%;
+    opacity: 0.75;
+  }
+}
+
+.animate-scan-beam {
+  animation: scan-beam 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Semantic duotone icon tones */
+.icon-brand {
+  --sb-detail: #0f8a5f;
+  --sb-body: #a8dec7;
+}
+.icon-inorganic {
+  --sb-detail: #1d6fd8;
+  --sb-body: #b9d4fa;
+}
+.icon-danger {
+  --sb-detail: #dc2626;
+  --sb-body: #fecaca;
+}
+.icon-warning {
+  --sb-detail: #d97706;
+  --sb-body: #fde2a8;
+}
+.icon-on-brand {
+  --sb-detail: #ffffff;
+  --sb-body: rgba(255, 255, 255, 0.38);
+}
